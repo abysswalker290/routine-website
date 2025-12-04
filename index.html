@@ -1,180 +1,389 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Daily Routine Tracker</title>
-  <style>
-    body {
-      font-family: Arial, sans-serif;
-      background: #f2f2f7;
-      margin: 0;
-      padding: 0;
-      color: #111;
-    }
-    header {
-      background: #4a4aff;
-      color: white;
-      text-align: center;
-      padding: 25px 10px;
-      font-size: 28px;
-      font-weight: bold;
-      letter-spacing: 1px;
-    }
-    .container {
-      max-width: 650px;
-      margin: 30px auto;
-      background: white;
-      padding: 20px;
-      border-radius: 16px;
-      box-shadow: 0 4px 10px rgba(0,0,0,0.1);
-    }
-    .quote-box {
-      padding: 15px;
-      background: #e9eaff;
-      border-left: 5px solid #4a4aff;
-      margin-bottom: 20px;
-      border-radius: 10px;
-      font-style: italic;
-      font-size: 16px;
-    }
-    .task {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      background: #fafafa;
-      padding: 12px 15px;
-      margin: 10px 0;
-      border-radius: 10px;
-      border: 1px solid #ddd;
-    }
-    .task label {
-      font-size: 16px;
-      font-weight: bold;
-    }
-    .punishment {
-      margin-top: 10px;
-      background: #ffe6e6;
-      border-left: 5px solid #ff4d4d;
-      padding: 10px;
-      border-radius: 8px;
-      display: none;
-    }
-    footer {
-      text-align: center;
-      margin-top: 30px;
-      padding: 10px;
-      font-size: 13px;
-      color: #888;
-    }
-  </style>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Max Efficiency Routine Tracker</title>
+<style>
+  :root{
+    --bg:#0b0b0c; --card:#141416; --muted:#9aa0a6; --accent:#7c4dff; --good:#03dac5; --danger:#ff5252;
+    --glass: rgba(255,255,255,0.03);
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0; font-family:Inter,Segoe UI,Roboto,Arial; background:linear-gradient(180deg,#070708 0%, #0f0f10 100%); color:#e6eef6;
+    -webkit-font-smoothing:antialiased; -moz-osx-font-smoothing:grayscale;
+  }
+  .wrap{max-width:1000px; margin:28px auto; padding:18px;}
+  .card{background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01)); border-radius:12px; padding:18px; box-shadow:0 8px 30px rgba(0,0,0,0.6); border:1px solid rgba(255,255,255,0.03);}
+  h1{margin:0 0 10px; text-align:center; font-size:20px}
+  .center{display:flex;gap:12px; justify-content:center; margin:16px 0}
+  button.btn{background:var(--accent); color:white; border:none; padding:10px 18px; border-radius:8px; cursor:pointer; font-weight:600; box-shadow:0 6px 18px rgba(124,77,255,0.12); transition:transform .12s ease, background .12s}
+  button.btn:hover{transform:translateY(-3px)}
+  .small{font-size:13px; color:var(--muted)}
+  /* routine page */
+  .topbar{display:flex; justify-content:space-between; align-items:center; gap:10px}
+  .title{font-size:18px; font-weight:700}
+  .sub{color:var(--muted); font-size:13px}
+  .progress-wrap{margin:12px 0}
+  .progress-outer{height:12px;background:#111;border-radius:10px;overflow:hidden;border:1px solid rgba(255,255,255,0.03)}
+  .progress-inner{height:100%; width:0%; background:linear-gradient(90deg,var(--good), #4ad3c3); transition:width .35s ease}
+  .slots{margin-top:12px; display:flex; flex-direction:column; gap:10px}
+  .slot{display:flex; gap:12px; align-items:flex-start; padding:12px; background:var(--card); border-radius:8px; border-left:5px solid var(--accent); transition:all .18s}
+  .slot .meta{min-width:150px; font-weight:600; font-size:13px; color:#f1f4f9}
+  .slot .body{flex:1}
+  .slot .body .task-title{font-weight:700; font-size:14px}
+  .slot .body .task-desc{margin-top:6px; font-size:13px; color:var(--muted); line-height:1.35}
+  .slot .controls{display:flex; flex-direction:column; align-items:center; gap:8px}
+  input[type="checkbox"]{width:20px;height:20px; transform:scale(1.1)}
+  .slot.completed{opacity:0.86; border-left:5px solid var(--good); background:linear-gradient(180deg, rgba(3,218,197,0.03), transparent)}
+  .slot.missed{border-left:5px solid var(--danger); box-shadow:0 6px 24px rgba(255,82,82,0.06)}
+  .note{font-size:13px; color:var(--muted); margin-top:10px}
+  .punish-box{margin-top:12px; padding:10px; border-radius:8px; background:rgba(255,82,82,0.06); color:var(--danger); font-weight:700; display:none}
+  .quote{margin-top:14px; text-align:center; color:#caa8ff; font-style:italic}
+  .assistant{position:fixed; right:18px; bottom:18px; width:300px; background:var(--card); border-radius:10px; padding:12px; box-shadow:0 10px 30px rgba(0,0,0,0.6)}
+  .assistant .label{font-weight:700; color:#f3f6ff; font-size:13px}
+  .assistant input{width:100%; margin-top:8px; padding:9px; border-radius:8px; border:1px solid rgba(255,255,255,0.04); background:transparent; color:inherit}
+  .mode-switch{display:flex; gap:8px; align-items:center}
+  .back-btn{background:#222; color:#ddd; border:1px solid rgba(255,255,255,0.02); padding:8px 12px; border-radius:8px; cursor:pointer}
+  /* responsive */
+  @media (max-width:760px){
+    .wrap{padding:12px}
+    .slot{flex-direction:column; align-items:flex-start}
+    .slot .meta{min-width:0}
+    .assistant{width:92%; left:4%; right:4%}
+  }
+</style>
 </head>
 <body>
-  <header>Daily Discipline Tracker</header>
+  <div class="wrap">
+    <!-- LANDING -->
+    <div id="landing" class="card">
+      <h1>Max Efficiency Routine — Choose Mode</h1>
+      <div class="center">
+        <button class="btn" onclick="start('noSchool')">No School Day</button>
+        <button class="btn" onclick="start('school')">School Day</button>
+      </div>
+      <p class="small" style="text-align:center">All data saved locally. Checklist auto-resets at local midnight (12:00 AM). Use assistant (bottom-right) to edit a slot: type <code>slotIndex:New instructions</code> and press Enter.</p>
+    </div>
 
-  <div class="container">
+    <!-- ROUTINE -->
+    <div id="routineCard" class="card" style="display:none">
+      <div class="topbar">
+        <div>
+          <div class="title" id="rTitle">Routine</div>
+          <div class="sub" id="rSub">Detailed actionable instructions</div>
+        </div>
+        <div style="display:flex;gap:8px;align-items:center">
+          <div class="mode-switch small" id="modeLabel"></div>
+          <button class="back-btn" onclick="goBack()">← Back</button>
+        </div>
+      </div>
 
-    <div class="quote-box" id="quoteBox">"Discipline beats motivation when motivation dies."</div>
+      <div class="progress-wrap">
+        <div class="small">Progress</div>
+        <div class="progress-outer"><div id="progressInner" class="progress-inner"></div></div>
+      </div>
 
-    <h2>Today's Tasks</h2>
+      <div id="punishBox" class="punish-box"></div>
 
-    <div id="taskList"></div>
+      <div id="slotsContainer" class="slots"></div>
 
-    <div id="punishments"></div>
+      <div class="quote" id="quoteBox">Discipline is the bridge between goals and accomplishment.</div>
+      <div class="note small">Tip: Tick the box immediately after you finish the slot. Missed slots show a punishment reminder.</div>
+    </div>
   </div>
 
-  <footer>Resets every 24 hours automatically.</footer>
+  <!-- Assistant -->
+  <div class="assistant" title="Assistant - edit a slot (on-screen)">
+    <div class="label">Assistant — edit slot (current routine)</div>
+    <input id="assistantInput" placeholder="Format → 3:New slot instructions" onkeydown="assistantKey(event)">
+    <div class="small" style="margin-top:8px;color:var(--muted)">Type slot number (1-based) followed by colon and the new instruction text. Press Enter to save.</div>
+  </div>
 
-  <script>
-    const tasks = [
-      { text: "Study Slot 1 (2 hrs) - 5:00 AM to 7:00 AM", deadline: "07:00" },
-      { text: "Study Slot 2 (2 hrs) - 7:15 AM to 9:15 AM", deadline: "09:15" },
-      { text: "Study Slot 3 (2 hrs) - 10:00 AM to 12:00 PM", deadline: "12:00" },
-      { text: "Chart Analysis (5–6 hrs) - 5 PM to 11 PM", deadline: "23:00" }
-    ];
+<script>
+/* =========================
+   ROUTINE DATA (exact slots you provided)
+   ========================= */
+const ROUTINES = {
+  noSchool: [
+    { time:"7:00 AM – 8:30 AM", title:"Study Session 1", desc:"Subject: Toughest topic first. Instructions: Sit at desk, remove all distractions, have water nearby. Use Pomodoro (25 min study + 5 min break) ×3. Write notes actively, highlight key points, do 3–5 practice problems." },
+    { time:"8:30 AM – 8:40 AM", title:"Short Break", desc:"Stand up, stretch, drink water, look away from screen/books. No phone or YouTube." },
+    { time:"8:40 AM – 10:10 AM", title:"Study Session 2", desc:"Subject: Medium difficulty. Instructions: Solve 10–15 exercises, check solutions immediately, mark mistakes, note them. Revise related theory if mistakes occur." },
+    { time:"10:10 AM – 10:20 AM", title:"Short Break", desc:"10-min stretch, deep breathing, hydrate. No phone." },
+    { time:"10:20 AM – 11:50 AM", title:"Study Session 3", desc:"Subject: Weak areas. Instructions: Focus only on mistakes or topics you struggle with. Solve exercises until confident. Write mini-summary notes in notebook." },
+    { time:"11:50 AM – 12:45 PM", title:"Study Session 4", desc:"Subject: Revision or consolidation. Instructions: Quickly review notes from earlier sessions. Teach concept out loud as if explaining to someone. Identify any unclear points." },
+    { time:"12:45 PM – 1:30 PM", title:"Lunch + Bath", desc:"Eat nutritious meal. Take bath. No screens. Reset mind." },
+    { time:"1:30 PM – 3:00 PM", title:"Study Session 5", desc:"Subject: Any remaining topics / light practice. Instructions: Review any unfinished notes, attempt 1–2 challenging problems per topic, summarize in notebook." },
+    { time:"3:00 PM – 3:10 PM", title:"Short Break", desc:"Stretch, hydrate, reset focus." },
+    { time:"3:10 PM – 5:00 PM", title:"Study Session 6", desc:"Optional / prep for trading. Instructions: Review trading concepts, write strategies to practice in evening session, read 1–2 pages of trading book if desired." },
+    { time:"5:00 PM – 10:00 PM", title:"Trading / Chart Analysis", desc:"Instructions: Open charts, review setups. Journal trades (entries, exits, reasoning). Paper trade or live if confident. Analyze mistakes from last sessions. Take 5-min break every hour." },
+    { time:"10:00 PM – 10:30 PM", title:"Dinner", desc:"Eat well, relax." },
+    { time:"10:30 PM – 12:00 AM", title:"Optional Reading / Light Trading Prep", desc:"Read trading / business books, summarize learnings in notebook, plan next day’s focus." },
+    { time:"12:00 AM – 7:00 AM", title:"Sleep", desc:"Full recovery for maximum brain performance." }
+  ],
+  school: [
+    { time:"7:00 AM – 7:10 AM", title:"Freshen Up", desc:"Quick face wash, hydrate. No phone." },
+    { time:"7:10 AM – 7:30 AM", title:"Morning Review", desc:"Flashcards / quick 10–15 Qs review of yesterday’s toughest topics. Active recall only." },
+    { time:"7:30 AM – 2:30 PM", title:"School", desc:"Fully focused in class." },
+    { time:"2:30 PM – 3:10 PM", title:"Bath + Lunch", desc:"Eat nutritious meal, refresh, reset mind." },
+    { time:"3:10 PM – 4:40 PM", title:"Study Session 1", desc:"Instructions: Complete homework immediately. Use active recall: after reading a concept, close book and write explanation in notebook." },
+    { time:"4:40 PM – 4:50 PM", title:"Short Break", desc:"Stretch, hydrate, refresh." },
+    { time:"4:50 PM – 6:20 PM", title:"Study Session 2", desc:"Instructions: Toughest topics. Solve 10–15 exercises, mark mistakes, revise theory, summarize key points." },
+    { time:"6:20 PM – 6:40 PM", title:"Relax / Tea", desc:"Light walk, music, stretch. Avoid phone/discord/YouTube." },
+    { time:"6:40 PM – 10:40 PM", title:"Trading / Chart Analysis", desc:"Instructions: Analyze charts, record setups, execute trades if confident, journal everything. Reflect on mistakes and success. Take 5-min break every hour." },
+    { time:"10:40 PM – 11:10 PM", title:"Dinner", desc:"Eat well, relax." },
+    { time:"11:10 PM – 12:00 AM", title:"Optional Reading / Light Study", desc:"Trading books, strategy notes, plan next day’s trades." },
+    { time:"12:00 AM – 7:00 AM", title:"Sleep", desc:"Full recovery." }
+  ]
+};
 
-    const punishmentsText = [
-      "Punishment: No YouTube Shorts today.",
-      "Punishment: 30 min extra study tomorrow.",
-      "Punishment: Extra chart review for 1 hour.",
-      "Punishment: No gaming/music distractions today." 
-    ];
+/* localStorage keys */
+const LS_PREFIX = "routine_tracker_v1";
+function lsKey(mode){ return `${LS_PREFIX}::${mode}`; }         // saves checkbox booleans array
+function lsKeyEdits(mode){ return `${LS_PREFIX}::edits::${mode}` } // saves edited descriptions
 
-    function loadTasks() {
-      const taskList = document.getElementById("taskList");
-      taskList.innerHTML = "";
+/* state */
+let activeMode = null; // 'noSchool' or 'school'
+let slots = [];        // active slots array
 
-      const saved = JSON.parse(localStorage.getItem("taskStatus")) || {};
-      const today = new Date().toDateString();
+/* elements */
+const landing = document.getElementById("landing");
+const routineCard = document.getElementById("routineCard");
+const slotsContainer = document.getElementById("slotsContainer");
+const rTitle = document.getElementById("rTitle");
+const rSub = document.getElementById("rSub");
+const progressInner = document.getElementById("progressInner");
+const quoteBox = document.getElementById("quoteBox");
+const punishBox = document.getElementById("punishBox");
+const modeLabel = document.getElementById("modeLabel");
 
-      if (localStorage.getItem("lastDate") !== today) {
-        localStorage.setItem("lastDate", today);
-        localStorage.setItem("taskStatus", JSON.stringify({}));
-      }
+/* quotes */
+const QUOTES = [
+  "Discipline is the bridge between goals and accomplishment.",
+  "Small daily improvements lead to stunning results.",
+  "Your future is created by what you do today, not tomorrow.",
+  "Consistency compounds into massive advantage.",
+  "Comfort kills progress. Choose discomfort."
+];
+let quoteIdx = 0;
+setInterval(()=>{ quoteIdx=(quoteIdx+1)%QUOTES.length; quoteBox.textContent=QUOTES[quoteIdx]; },20000);
+quoteBox.textContent = QUOTES[0];
 
-      tasks.forEach((task, idx) => {
-        const div = document.createElement("div");
-        div.className = "task";
+/* UTIL: parse end time from slot.time (12-hr format) -> returns minutes since midnight */
+function parseSlotEndMinutes(timeStr){
+  // timeStr example: "7:00 AM – 8:30 AM" or "10:30 PM – 12:00 AM"
+  const parts = timeStr.split("–").map(s=>s.trim());
+  const end = parts[1];
+  // split into hh:mm and meridiem
+  const m = end.match(/(\d{1,2}):(\d{2})\s*(AM|PM)/i);
+  if(!m) return null;
+  let hh = parseInt(m[1],10);
+  const mm = parseInt(m[2],10);
+  const mer = m[3].toUpperCase();
+  if(mer==="AM" && hh===12) hh = 0;
+  if(mer==="PM" && hh!==12) hh += 12;
+  return hh*60 + mm;
+}
 
-        const label = document.createElement("label");
-        label.textContent = task.text;
+/* UTIL: parse start time minutes */
+function parseSlotStartMinutes(timeStr){
+  const parts = timeStr.split("–").map(s=>s.trim());
+  const start = parts[0];
+  const m = start.match(/(\d{1,2}):(\d{2})\s*(AM|PM)/i);
+  if(!m) return null;
+  let hh = parseInt(m[1],10);
+  const mm = parseInt(m[2],10);
+  const mer = m[3].toUpperCase();
+  if(mer==="AM" && hh===12) hh = 0;
+  if(mer==="PM" && hh!==12) hh += 12;
+  return hh*60 + mm;
+}
 
-        const checkbox = document.createElement("input");
-        checkbox.type = "checkbox";
-        checkbox.checked = saved[idx] || false;
-        checkbox.onchange = () => saveStatus(idx, checkbox.checked);
+/* start routine */
+function start(mode){
+  activeMode = mode;
+  landing.style.display = "none";
+  routineCard.style.display = "block";
+  rTitle.textContent = (mode==="noSchool") ? "No School Day Routine" : "School Day Routine";
+  rSub.textContent = "Follow the step-by-step instructions. Tick when done.";
+  modeLabel.innerHTML = `<div style="font-weight:700">${mode==="noSchool"?"No School":"School"}</div>`;
+  // load slots and edits
+  const baseSlots = JSON.parse(JSON.stringify(ROUTINES[mode]));
+  const edits = JSON.parse(localStorage.getItem(lsKeyEdits(mode)) || "{}");
+  // apply edits (if user modified a slot's desc)
+  for(let i=0;i<baseSlots.length;i++){
+    if(edits[i]) baseSlots[i].desc = edits[i];
+  }
+  slots = baseSlots;
+  renderSlots();
+  startMidnightResetWatcher(); // ensure reset scheduled
+  checkMissedTasks(); // initial check
+  updateProgress();
+}
 
-        div.appendChild(label);
-        div.appendChild(checkbox);
-        taskList.appendChild(div);
-      });
+/* go back */
+function goBack(){
+  routineCard.style.display = "none";
+  landing.style.display = "block";
+  punishBox.style.display = "none";
+  activeMode = null;
+  slotsContainer.innerHTML = "";
+}
+
+/* render slots */
+function renderSlots(){
+  const store = JSON.parse(localStorage.getItem(lsKey(activeMode)) || "[]");
+  slotsContainer.innerHTML = "";
+  slots.forEach((s, idx)=>{
+    const checked = !!store[idx];
+    const div = document.createElement("div");
+    div.className = "slot";
+    div.id = `slot-${idx}`;
+    if(checked) div.classList.add("completed");
+    // missed status will be applied by checkMissedTasks
+    const meta = document.createElement("div");
+    meta.className = "meta";
+    meta.innerHTML = `<div style="font-weight:700">${s.time}</div><div class="small">${s.title}</div>`;
+    const body = document.createElement("div");
+    body.className = "body";
+    body.innerHTML = `<div class="task-title">${s.title}</div><div class="task-desc" id="desc-${idx}">${s.desc}</div>`;
+    const ctrl = document.createElement("div");
+    ctrl.className = "controls";
+    const cb = document.createElement("input");
+    cb.type = "checkbox";
+    cb.checked = checked;
+    cb.onchange = ()=>toggleCheck(idx);
+    ctrl.appendChild(cb);
+    div.appendChild(meta);
+    div.appendChild(body);
+    div.appendChild(ctrl);
+    slotsContainer.appendChild(div);
+  });
+  updateProgress();
+}
+
+/* toggle checkbox */
+function toggleCheck(idx){
+  const key = lsKey(activeMode);
+  const store = JSON.parse(localStorage.getItem(key) || "[]");
+  store[idx] = !store[idx];
+  localStorage.setItem(key, JSON.stringify(store));
+  const el = document.getElementById(`slot-${idx}`);
+  if(store[idx]) el.classList.add("completed"); else el.classList.remove("completed");
+  // if it was missed previously and now checked, clear missed visual
+  el.classList.remove("missed");
+  updateProgress();
+}
+
+/* update progress */
+function updateProgress(){
+  const key = lsKey(activeMode);
+  const store = JSON.parse(localStorage.getItem(key) || "[]");
+  const total = slots.length;
+  let done = 0;
+  for(let i=0;i<total;i++) if(store[i]) done++;
+  const pct = total===0?0:Math.round((done/total)*100);
+  progressInner.style.width = pct + "%";
+}
+
+/* check missed tasks: run every minute */
+function checkMissedTasks(){
+  if(!activeMode) return;
+  const now = new Date();
+  const minutesNow = now.getHours()*60 + now.getMinutes();
+  const key = lsKey(activeMode);
+  const store = JSON.parse(localStorage.getItem(key) || "[]");
+  let missedList = [];
+  slots.forEach((s, idx)=>{
+    const endMin = parseSlotEndMinutes(s.time);
+    if(endMin===null) return;
+    // If current time > endMin and not checked
+    if(minutesNow > endMin && !store[idx]){
+      // mark missed visually
+      const el = document.getElementById(`slot-${idx}`);
+      if(el) el.classList.add("missed");
+      missedList.push(`${s.time} — ${s.title}`);
     }
+  });
+  if(missedList.length>0){
+    punishBox.style.display = "block";
+    punishBox.innerHTML = `Missed slots detected:<br>${missedList.map(x=>"- "+x).join("<br>")}<br><strong>Suggested punishment:</strong> Choose one — 30 extra minutes study tomorrow OR 20 pushups & no YouTube until tomorrow evening.`;
+  } else {
+    punishBox.style.display = "none";
+    punishBox.innerHTML = "";
+  }
+}
 
-    function saveStatus(id, state) {
-      const saved = JSON.parse(localStorage.getItem("taskStatus")) || {};
-      saved[id] = state;
-      localStorage.setItem("taskStatus", JSON.stringify(saved));
-    }
+/* schedule periodic checks */
+setInterval(()=>{ if(activeMode) checkMissedTasks(); }, 60000);
 
-    function checkDeadlines() {
-      const now = new Date();
-      const punishBox = document.getElementById("punishments");
-      punishBox.innerHTML = "";
+/* AUTO RESET AT MIDNIGHT: schedule next midnight and setTimeout */
+let midnightTimer = null;
+function startMidnightResetWatcher(){
+  if(midnightTimer) return;
+  scheduleNextMidnight();
+}
+function scheduleNextMidnight(){
+  // clear old
+  if(midnightTimer) { clearTimeout(midnightTimer); midnightTimer = null; }
+  const now = new Date();
+  const nxt = new Date(now.getFullYear(), now.getMonth(), now.getDate()+1, 0, 0, 2); // 12:00:02 AM next day
+  const ms = nxt - now;
+  midnightTimer = setTimeout(()=>{
+    // reset all routines
+    resetAllRoutines();
+    // reschedule
+    scheduleNextMidnight();
+  }, ms);
+}
+/* reset all routine checkboxes */
+function resetAllRoutines(){
+  // clear stored checks for both modes
+  localStorage.setItem(lsKey('noSchool'), JSON.stringify([]));
+  localStorage.setItem(lsKey('school'), JSON.stringify([]));
+  // reload if active
+  if(activeMode) renderSlots();
+  // hide punishment box
+  punishBox.style.display = "none";
+  // small visual feedback
+  quoteBox.textContent = "Daily reset completed. Fresh start.";
+  setTimeout(()=>{ quoteBox.textContent = QUOTES[quoteIdx]; }, 4000);
+}
 
-      const saved = JSON.parse(localStorage.getItem("taskStatus")) || {};
+/* ASSISTANT: edit slot description in-place and persist */
+function assistantKey(e){
+  if(e.key!=='Enter') return;
+  const raw = document.getElementById("assistantInput").value.trim();
+  if(!raw || !activeMode){ alert("Open a routine first, then use assistant"); return; }
+  // format: index:New instructions
+  const idxSep = raw.indexOf(":");
+  if(idxSep<=0){ alert("Use format: slotIndex:New instructions (slotIndex is 1-based)"); return; }
+  const idxStr = raw.slice(0, idxSep).trim();
+  const content = raw.slice(idxSep+1).trim();
+  const idx = parseInt(idxStr,10)-1;
+  if(isNaN(idx) || idx<0 || idx>=slots.length){ alert("Invalid slot index"); return; }
+  // update slots array and save edits in localStorage
+  slots[idx].desc = content;
+  document.getElementById(`desc-${idx}`).textContent = content;
+  // persist:
+  const editsKey = lsKeyEdits(activeMode);
+  const edits = JSON.parse(localStorage.getItem(editsKey) || "{}");
+  edits[idx] = content;
+  localStorage.setItem(editsKey, JSON.stringify(edits));
+  document.getElementById("assistantInput").value = "";
+  // feedback
+  quoteBox.textContent = "Slot updated ✔";
+  setTimeout(()=>{ quoteBox.textContent = QUOTES[quoteIdx]; }, 2000);
+}
 
-      tasks.forEach((task, idx) => {
-        const deadline = new Date();
-        let [h, m] = task.deadline.split(":");
-        deadline.setHours(h, m, 0, 0);
+/* initialize - if user opens file directly and wants to resume previous routine */
+(function init(){
+  // no immediate action — wait for user to choose mode
+  // But keep a small timer to update missed visuals every 30s when no routine active? not necessary
+})();
 
-        if (now > deadline && !saved[idx]) {
-          const p = document.createElement("div");
-          p.className = "punishment";
-          p.style.display = "block";
-          p.textContent = punishmentsText[Math.floor(Math.random() * punishmentsText.length)];
-          punishBox.appendChild(p);
-        }
-      });
-    }
-
-    const quotes = [
-      "Discipline creates freedom.",
-      "You become unstoppable when you stop lying to yourself.",
-      "Small wins daily create massive success.",
-      "Your future is built today, not tomorrow.",
-      "Comfort kills ambition."
-    ];
-
-    function loadQuote() {
-      document.getElementById("quoteBox").textContent = "\"" + quotes[Math.floor(Math.random() * quotes.length)] + "\"";
-    }
-
-    loadQuote();
-    loadTasks();
-    checkDeadlines();
-
-    setInterval(checkDeadlines, 60000);
-  </script>
+</script>
 </body>
 </html>
+
